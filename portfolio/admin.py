@@ -47,12 +47,13 @@ class EducationAdmin(admin.ModelAdmin):
 
 @admin.register(ContactMessage)
 class ContactMessageAdmin(admin.ModelAdmin):
-    list_display = ["name", "email", "subject", "created_at", "is_read"]
-    list_filter = ["is_read", "created_at"]
+    list_display = ["name", "email", "subject", "created_at", "is_read", "is_spam"]
+    list_filter = ["is_spam", "is_read", "created_at"]
     search_fields = ["name", "email", "subject", "message"]
     ordering = ["-created_at"]
-    readonly_fields = ["name", "email", "subject", "message", "created_at"]
-    list_editable = ["is_read"]
+    readonly_fields = ["name", "email", "subject", "message", "created_at", "spam_reason"]
+    # Untick "is spam" on anything a rule caught by mistake.
+    list_editable = ["is_read", "is_spam"]
 
 
 @admin.register(Certification)

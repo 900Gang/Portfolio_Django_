@@ -213,6 +213,9 @@ class ContactMessage(models.Model):
     message = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
     is_read = models.BooleanField(default=False)
+    # Set by portfolio.spam: saved for review, but no email alert is sent.
+    is_spam = models.BooleanField(default=False)
+    spam_reason = models.CharField(max_length=200, blank=True)
 
     class Meta:
         ordering = ["-created_at"]

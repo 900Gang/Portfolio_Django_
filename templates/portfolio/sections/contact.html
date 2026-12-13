@@ -76,6 +76,7 @@
 
             <form method="post" action="#contact" class="contact-form" novalidate>
                 {% csrf_token %}
+                {{ contact_form.started }}
 
                 {% if contact_form.errors %}
                 <div class="form-error-summary" role="alert" tabindex="-1" data-focus-on-load aria-labelledby="contact-form-errors-title">
