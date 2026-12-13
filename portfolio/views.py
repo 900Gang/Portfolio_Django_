@@ -11,7 +11,7 @@ from django.urls import reverse
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 from django.views.generic import DetailView
 
-from . import chatbot, notifications, throttle
+from . import chatbot, notifications, spam, throttle
 from .forms import ContactForm
 from .models import (
     SKILL_CATEGORY_DISPLAY_ORDER,
@@ -53,7 +53,15 @@ def home(request):
                 f"or email {settings.SITE_EMAIL}.",
             )
         elif contact_form.is_valid():
-            notifications.notify_new_message(contact_form.save())
+            message = contact_form.save(commit=False)
+            message.spam_reason = spam.assess(contact_form.cleaned_data)
+            message.is_spam = bool(message.spam_reason)
+            message.save()
+            if message.is_spam:
+                logger.info("Contact message %s flagged as spam: %s", message.pk, message.spam_reason)
+            else:
+                notifications.notify_new_message(message)
+            # The same reply either way, so a bot learns nothing.
             messages.success(request, 'Your message has been sent successfully.')
             # Redirect after a successful POST so a refresh cannot resubmit.
             return redirect('portfolio:home')

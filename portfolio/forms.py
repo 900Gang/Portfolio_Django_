@@ -1,5 +1,6 @@
 from django import forms
 
+from . import spam
 from .models import ContactMessage
 
 
@@ -24,6 +25,10 @@ class ContactForm(forms.ModelForm):
             'aria-hidden': 'true',
         }),
     )
+
+    # A signed note of when the page was rendered; spam.assess() flags
+    # submissions sent too quickly, or without loading the form at all.
+    started = forms.CharField(required=False, widget=forms.HiddenInput)
 
     class Meta:
         model = ContactMessage
@@ -52,8 +57,10 @@ class ContactForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        if not self.is_bound:
+            self.fields['started'].initial = spam.new_token()
         for name, field in self.fields.items():
-            if name == 'website':
+            if name in ('website', 'started'):
                 continue
             attrs = field.widget.attrs
             describedby = attrs.get('aria-describedby', '').split()

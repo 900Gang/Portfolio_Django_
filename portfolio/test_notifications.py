@@ -7,6 +7,7 @@ urllib.request.urlopen(), which the request-shape test replaces.
 """
 import io
 import json
+import time
 import urllib.error
 from unittest import mock
 
@@ -15,7 +16,7 @@ from django.contrib.messages import get_messages
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
-from . import notifications
+from . import notifications, spam
 from .models import ContactMessage
 
 ENABLED = override_settings(RESEND_API_KEY="re_test_key")
@@ -30,7 +31,9 @@ FORM = {
 
 
 def submit(client):
-    return client.post(reverse("portfolio:home"), FORM)
+    # As a person would send it: from a form loaded a minute earlier, so the
+    # spam checks let it through to the alert.
+    return client.post(reverse("portfolio:home"), {**FORM, "started": spam.new_token(time.time() - 60)})
 
 
 class ContactAlertSettingsTest(TestCase):
