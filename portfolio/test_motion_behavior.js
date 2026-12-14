@@ -1,20 +1,45 @@
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const vm = require('node:vm');
 
-const source = fs.readFileSync(require.resolve('../static/js/motion.js'), 'utf8');
+const motionPath = require.resolve('../static/js/motion.js');
+const PAGE_GLOBALS = ['window', 'document', 'IntersectionObserver', 'getComputedStyle'];
+const originalGlobals = Object.fromEntries(PAGE_GLOBALS.map(name => [name, global[name]]));
+
+// motion.js is a browser script: it reads window, document and friends as
+// globals, both when it loads and later inside its event callbacks. Each
+// page() therefore installs its fake browser objects as Node globals and
+// keeps them in place until the next page() replaces them, so callbacks
+// fired by the assertions below still see the page they belong to.
+// Loading the file with require() (not vm or eval) keeps the test free of
+// dynamic code execution.
+function loadMotion(pageGlobals) {
+    Object.assign(global, pageGlobals);
+    delete require.cache[motionPath];
+    require(motionPath);
+    delete require.cache[motionPath];
+}
+
+function restoreGlobals() {
+    PAGE_GLOBALS.forEach(name => {
+        if (originalGlobals[name] === undefined) delete global[name];
+        else global[name] = originalGlobals[name];
+    });
+}
 
 function page(readyState = 'complete', cinematic = false) {
     const classes = new Set(['motion-ready']);
     const listeners = {};
+    function listen(key, callback) {
+        if (!listeners[key]) listeners[key] = [];
+        listeners[key].push(callback);
+    }
     const frames = new Map();
     const timers = new Map();
     const observers = [];
     let nextId = 0;
     const preference = {
         matches: false,
-        addEventListener(name, callback) { (listeners['motion:' + name] ||= []).push(callback); },
-        removeEventListener() {},
+        addEventListener(name, callback) { listen('motion:' + name, callback); },
+        removeEventListener() { /* the test never removes this listener */ },
     };
     const score = { textContent: '0.99', getAttribute: () => '0.99' };
     const stat = { textContent: '04', getAttribute: () => '4' };
@@ -45,13 +70,13 @@ function page(readyState = 'complete', cinematic = false) {
             }[selector] || null;
         },
         querySelectorAll(selector) { return selector === '[data-count]' ? [stat] : []; },
-        addEventListener(name, callback) { (listeners['document:' + name] ||= []).push(callback); },
-        removeEventListener() {},
+        addEventListener(name, callback) { listen('document:' + name, callback); },
+        removeEventListener() { /* the test never removes document listeners */ },
     };
     class IntersectionObserver {
         constructor(callback) { this.callback = callback; this.disconnected = false; observers.push(this); }
-        observe() {}
-        unobserve() {}
+        observe() { /* the test calls this.callback directly */ }
+        unobserve() { /* nothing to stop: the test drives callbacks itself */ }
         disconnect() { this.disconnected = true; }
     }
     const window = {
@@ -61,12 +86,12 @@ function page(readyState = 'complete', cinematic = false) {
         cancelAnimationFrame(id) { frames.delete(id); },
         setTimeout(callback, delay) { const id = ++nextId; timers.set(id, { callback, delay }); return id; },
         clearTimeout(id) { timers.delete(id); },
-        addEventListener(name, callback) { (listeners[name] ||= []).push(callback); },
+        addEventListener(name, callback) { listen(name, callback); },
         removeEventListener(name, callback) {
             listeners[name] = (listeners[name] || []).filter(item => item !== callback);
         },
     };
-    vm.runInNewContext(source, {
+    loadMotion({
         window, document, IntersectionObserver,
         getComputedStyle: () => ({ getPropertyValue: () => '' }),
     });
@@ -124,3 +149,5 @@ dismissedIntro.dispatch('keydown');
 assert.equal(dismissedIntro.sceneClasses.has('is-playing'), false);
 assert.equal(dismissedIntro.classes.has('cinematic-active'), false);
 assert.equal(dismissedIntro.timers.size, 1); // Detection counter remains active.
+
+restoreGlobals();
