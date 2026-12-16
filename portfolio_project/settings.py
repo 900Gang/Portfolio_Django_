@@ -254,9 +254,9 @@ SITE_URL = get_str('SITE_URL', '')
 # rendered in the hero, contact section and footer, so they are configured in
 # one place instead of being repeated across templates.
 SITE_EMAIL = get_str('SITE_EMAIL', 'anandanand6776@gmail.com')
-# Already published in the downloadable résumé; set to an empty value to omit
-# it from the page.
-SITE_PHONE = get_str('SITE_PHONE', '+91 7306922640')
+# Off by default so the number is not published on the page; set SITE_PHONE
+# in the environment to show a phone row in the contact section.
+SITE_PHONE = get_str('SITE_PHONE', '')
 SITE_GITHUB_URL = get_str('SITE_GITHUB_URL', 'https://github.com/900Gang')
 SITE_LINKEDIN_URL = get_str('SITE_LINKEDIN_URL', 'https://linkedin.com/in/anand-n-anand-n')
 SITE_LOCATION = get_str('SITE_LOCATION', 'Bengaluru, Karnataka, India')

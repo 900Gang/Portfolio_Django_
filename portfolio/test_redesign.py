@@ -487,9 +487,13 @@ class ContactTest(TestCase):
         )
 
     def test_phone_row_only_when_configured(self):
-        self.assertIn('href="tel:', self._contact())
+        with override_settings(SITE_PHONE="+91 00000 00000"):
+            self.assertIn('href="tel:', self._contact())
         with override_settings(SITE_PHONE=""):
             self.assertNotIn('href="tel:', self._contact())
+
+    def test_phone_hidden_by_default(self):
+        self.assertNotIn('href="tel:', self._contact())
 
 
 class EmptyDatabaseTest(TestCase):
