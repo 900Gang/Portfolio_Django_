@@ -39,156 +39,196 @@
     to { transform: translateX(-50%); }
 }
 
-.hero-cinematic {
+/* --- Opening sequence -------------------------------------------------------
+   Black-and-white pictures of machine vision cut against "For passion is my
+   reason", one red word at a time, then the whole phrase over all of them.
+   theme.js adds .intro-playing before first paint, once per visit; motion.js
+   adds .intro-ready when the pictures have loaded, which starts the clock, and
+   removes both at the end or on any interaction. The cover also fades itself
+   out, so it can never stay over the hero. A picture and its word take 680ms
+   together, which keeps the cutting under three flashes a second. */
+.intro {
     display: none;
 }
 
-.motion-ready .hero-cinematic.is-playing {
+.motion-ready.intro-playing .intro {
     position: absolute;
     inset: 0 0 auto;
     height: min(100vh, 100%);
+    height: min(100svh, 100%);
     z-index: 4;
     display: block;
     overflow: hidden;
     pointer-events: none;
-}
-
-.hero-cinematic-stage {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
     background: var(--color-stage);
-    animation: cinematic-stage 7250ms linear both;
+    animation: intro-cover 5200ms linear both;
 }
 
-.motion-ready .hero-cinematic-beat {
+.intro-beat {
     position: absolute;
     inset: 0;
+    margin: 0;
+    animation: intro-beat 480ms ease-in-out both;
+}
+
+.intro-image {
+    background: var(--color-stage);
+}
+
+.intro-image img {
+    display: block;
     width: 100%;
     height: 100%;
-    opacity: 0;
-    animation: cinematic-beat 320ms ease-in-out both;
-}
-
-.hero-cinematic-image {
     object-fit: cover;
-    filter: grayscale(1) contrast(1.25) brightness(.55);
 }
 
-.hero-cinematic-word {
-    display: grid;
-    place-items: center;
-    padding: var(--space-4);
-    text-align: center;
+/* On a tall screen a full-height crop would lose the subject. */
+@media (orientation: portrait) {
+    .intro-image img {
+        height: 60%;
+        margin-top: 20vh;
+        margin-top: 20svh;
+    }
+
+    .motion-ready .intro-word {
+        font-size: 27vw;
+    }
+
+    .motion-ready .intro-phrase {
+        font-size: 17vw;
+    }
+}
+
+.intro-word,
+.intro-phrase {
     font-family: var(--font-display);
-    font-size: clamp(3rem, 17vw, 15rem);
-    line-height: 1;
+    line-height: 1.02;
     letter-spacing: var(--tracking-display);
+    text-align: center;
+    text-transform: uppercase;
     color: var(--color-stage-accent);
 }
 
-.motion-ready .hero-cinematic-word { animation-duration: 500ms; }
-.hero-cinematic-beat:nth-child(1) { animation-delay: 350ms; }
-.hero-cinematic-beat:nth-child(2) { animation-delay: 670ms; }
-.hero-cinematic-beat:nth-child(3) { animation-delay: 1170ms; }
-.hero-cinematic-beat:nth-child(4) { animation-delay: 1490ms; }
-.hero-cinematic-beat:nth-child(5) { animation-delay: 1990ms; }
-.hero-cinematic-beat:nth-child(6) { animation-delay: 2310ms; }
-.hero-cinematic-beat:nth-child(7) { animation-delay: 2810ms; }
-.hero-cinematic-beat:nth-child(8) { animation-delay: 3130ms; }
-.hero-cinematic-beat:nth-child(9) { animation-delay: 3630ms; }
-.hero-cinematic-beat:nth-child(10) { animation-delay: 3950ms; }
-
-@keyframes cinematic-beat {
-    0%, 100% { opacity: 0; transform: scale(1.04); }
-    20%, 80% { opacity: 1; transform: scale(1); }
+.intro-word {
+    display: grid;
+    place-items: center;
+    font-size: clamp(4rem, 21vw, 19rem);
+    background: var(--color-stage);
 }
 
-@keyframes cinematic-stage {
-    0%, 96% { opacity: 1; }
-    100% { opacity: 0; }
-}
+.intro-beat:nth-child(1) { animation-delay: 80ms; }
+.intro-beat:nth-child(2) { animation-delay: 420ms; }
+.intro-beat:nth-child(3) { animation-delay: 760ms; }
+.intro-beat:nth-child(4) { animation-delay: 1100ms; }
+.intro-beat:nth-child(5) { animation-delay: 1440ms; }
+.intro-beat:nth-child(6) { animation-delay: 1780ms; }
+.intro-beat:nth-child(7) { animation-delay: 2120ms; }
+.intro-beat:nth-child(8) { animation-delay: 2460ms; }
+.intro-beat:nth-child(9) { animation-delay: 2800ms; }
+.intro-beat:nth-child(10) { animation-delay: 3140ms; }
 
-.hero-cinematic-finale,
-.hero-cinematic-collage,
-.hero-cinematic-lines {
+.intro-finale {
     position: absolute;
     inset: 0;
-}
-
-.hero-cinematic-finale {
     display: grid;
     place-items: center;
-    animation: cinematic-finale 7250ms linear both;
+    background: var(--color-stage);
+    animation: intro-finale 1700ms var(--ease-out) 3480ms both;
 }
 
-.hero-cinematic-collage {
-    overflow: hidden;
-}
-
-.hero-cinematic-collage img {
+.intro-collage {
     position: absolute;
-    width: auto;
-    height: 62%;
-    max-width: none;
-    filter: grayscale(1) contrast(1.2) brightness(.4);
-    transform: translate(-50%, -50%) rotate(var(--card-tilt));
+    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    gap: 4px;
+    opacity: 0.45;
 }
 
-.hero-cinematic-collage img:nth-child(1) { left: 12%; top: 50%; --card-tilt: -6deg; }
-.hero-cinematic-collage img:nth-child(2) { left: 27%; top: 42%; --card-tilt: 3deg; }
-.hero-cinematic-collage img:nth-child(3) { left: 40%; top: 56%; --card-tilt: -2deg; }
-.hero-cinematic-collage img:nth-child(4) { left: 60%; top: 45%; --card-tilt: 3deg; }
-.hero-cinematic-collage img:nth-child(5) { left: 73%; top: 57%; --card-tilt: -4deg; }
-.hero-cinematic-collage img:nth-child(6) { left: 88%; top: 47%; --card-tilt: 5deg; }
-.hero-cinematic-collage img:nth-child(7) { left: 50%; top: 36%; --card-tilt: 1deg; }
+@media (orientation: portrait) {
+    .intro-collage {
+        grid-template-columns: repeat(2, 1fr);
+        grid-template-rows: repeat(3, 1fr);
+    }
+}
 
-.hero-cinematic-phrase {
+.intro-collage img {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: cover;
+}
+
+.intro-phrase {
     position: relative;
     margin: 0;
-    font-family: var(--font-display);
-    font-size: clamp(2.5rem, 9vw, 9rem);
-    line-height: 1;
-    text-align: center;
-    color: var(--color-stage-accent);
-    text-shadow: 0 4px 20px var(--color-stage);
+    font-size: clamp(3rem, 13vw, 12rem);
+    color: var(--color-on-stage);
+    text-shadow: 0 4px 24px var(--color-stage);
 }
 
-.hero-cinematic-lines {
+.intro-lines {
+    position: absolute;
+    inset: 0;
     display: grid;
-    align-content: center;
-    gap: 1rem;
+    align-content: space-evenly;
     overflow: hidden;
-    animation: cinematic-lines 7250ms linear both;
 }
 
-.hero-cinematic-lines i {
-    display: block;
+.intro-lines i {
     height: 3px;
     background: var(--color-stage-accent);
-    transform: translateX(-100%);
-    animation: cinematic-streak 900ms ease-in 6050ms both;
+    animation: intro-streak 800ms ease-in 4300ms both;
 }
 
-.hero-cinematic-lines i:nth-child(even) { animation-delay: 6150ms; }
-.hero-cinematic-lines i:nth-child(3) { animation-delay: 6250ms; }
+.intro-lines i:nth-child(even) { animation-delay: 4400ms; }
+.intro-lines i:nth-child(3) { animation-delay: 4350ms; }
 
-@keyframes cinematic-finale {
-    0%, 61% { opacity: 0; transform: scale(.96); }
-    68%, 83% { opacity: 1; transform: scale(1); }
-    96%, 100% { opacity: 0; transform: scale(1.02); }
+.intro-skip {
+    position: absolute;
+    right: 0;
+    bottom: var(--space-5);
+    left: 0;
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--text-2xs);
+    letter-spacing: var(--tracking-label);
+    text-align: center;
+    text-transform: uppercase;
+    color: var(--color-on-stage-secondary);
 }
 
-@keyframes cinematic-lines {
-    0%, 83% { opacity: 0; }
-    85%, 95% { opacity: 1; }
+/* Hold on the first frame until the pictures are in. */
+.motion-ready.intro-playing:not(.intro-ready) :is(.intro, .intro-beat, .intro-finale, .intro-lines i) {
+    animation-play-state: paused;
+}
+
+/* The hero's own entrance waits under the cover and runs once it lifts. */
+.motion-ready.intro-playing :is(.hero-word, .hero-portrait, .hero-detect, .hero-detect-label, .hero-intro > *, .hero-aside > *) {
+    animation-play-state: paused;
+}
+
+@keyframes intro-cover {
+    0%, 92% { opacity: 1; }
     100% { opacity: 0; }
 }
 
-@keyframes cinematic-streak {
-    from { transform: translateX(-100%); }
-    to { transform: translateX(100%); }
+@keyframes intro-beat {
+    0%, 100% { opacity: 0; transform: scale(1.05); }
+    28%, 76% { opacity: 1; transform: none; }
 }
+
+@keyframes intro-finale {
+    from { opacity: 0; transform: scale(1.04); }
+    22%, 100% { opacity: 1; transform: none; }
+}
+
+@keyframes intro-streak {
+    from { transform: translateX(-101%); }
+    to { transform: translateX(101%); }
+}
+
 /* --- Ticker: always moving, paused while hovered or focused ---------------- */
 .ticker-track {
     animation: ticker-scroll 48s linear infinite;
@@ -290,7 +330,7 @@
 
 /* --- Reduced motion ----------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
-    .motion-ready .hero-cinematic.is-playing {
+    .motion-ready.intro-playing .intro {
         display: none;
     }
 

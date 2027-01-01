@@ -128,6 +128,7 @@
         var recognitionActive = false;
         var speechEnabled = false;
         var speechSupported = !!(window.speechSynthesis && window.SpeechSynthesisUtterance);
+        var heroIntro = document.querySelector('.hero-intro');
         var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
         var outfits = ['black', 'red', 'white', 'blue', 'violet', 'power'];
         var outfitIndex = 0;
@@ -138,6 +139,14 @@
         var history = [];
         var conversationId = newConversationId();
         var busy = false;
+
+        // On small screens the launcher would sit on the hero's text, so
+        // chatbot.css hides it until the visitor scrolls past the hero.
+        if (heroIntro && window.IntersectionObserver) {
+            new IntersectionObserver(function (entries) {
+                root.classList.toggle('is-over-hero', entries[entries.length - 1].isIntersecting);
+            }).observe(heroIntro);
+        }
 
         function open() {
             panel.hidden = false;

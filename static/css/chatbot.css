@@ -19,19 +19,13 @@
     outline-color: var(--color-stage-accent);
 }
 
-.cinematic-active .chatbot {
-    animation: chatbot-after-intro 7250ms step-end both;
+/* The assistant arrives after the opening sequence. */
+.motion-ready.intro-playing .chatbot {
+    visibility: hidden;
 }
 
-.cinematic-active .chatbot-controls,
-.cinematic-active .avatar-arm-right,
-.cinematic-active .avatar-leg {
-    animation: none;
-}
-
-@keyframes chatbot-after-intro {
-    from { visibility: hidden; }
-    to { visibility: visible; }
+.motion-ready.intro-playing :is(.chatbot-controls, .avatar-arm, .avatar-leg) {
+    animation-play-state: paused;
 }
 
 /* --- Launcher ---------------------------------------------------------------- */
@@ -503,7 +497,26 @@
 }
 
 /* --- Small screens, reduced motion, print ----------------------------------------- */
+@media (max-width: 900px) {
+    .menu-open .chatbot,
+    .chatbot.is-over-hero:not(.is-open) {
+        visibility: hidden;
+    }
+}
+
 @media (max-width: 560px) {
+    /* Smaller, and no roaming across the text behind it. */
+    .chatbot-controls {
+        animation: none;
+    }
+
+    .chatbot-launcher,
+    .chatbot-avatar,
+    .chatbot-avatar-character {
+        width: 60px;
+        height: 74px;
+    }
+
     .chatbot {
         right: var(--space-4);
         bottom: var(--space-4);

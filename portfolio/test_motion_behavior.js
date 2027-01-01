@@ -25,8 +25,8 @@ function restoreGlobals() {
     });
 }
 
-function page(readyState = 'complete', cinematic = false) {
-    const classes = new Set(['motion-ready']);
+function page(readyState = 'complete', intro = false) {
+    const classes = new Set(intro ? ['motion-ready', 'intro-playing'] : ['motion-ready']);
     const listeners = {};
     function listen(key, callback) {
         if (!listeners[key]) listeners[key] = [];
@@ -46,13 +46,11 @@ function page(readyState = 'complete', cinematic = false) {
     const word = { style: {} };
     const photo = { style: {} };
     const hero = {};
-    const sceneClasses = new Set();
     const scene = {
-        clientWidth: 1000, clientHeight: 600,
-        classList: {
-            add: name => sceneClasses.add(name),
-            remove: name => sceneClasses.delete(name),
-            contains: name => sceneClasses.has(name),
+        querySelectorAll: () => [{ decode: () => new Promise(() => { /* never loads */ }) }],
+        addEventListener(name, callback) { listen('scene:' + name, callback); },
+        removeEventListener(name, callback) {
+            listeners['scene:' + name] = (listeners['scene:' + name] || []).filter(item => item !== callback);
         },
     };
     const document = {
@@ -60,13 +58,13 @@ function page(readyState = 'complete', cinematic = false) {
         documentElement: { classList: {
             contains: name => classes.has(name),
             add: name => classes.add(name),
-            remove: name => classes.delete(name),
+            remove: (...names) => names.forEach(name => classes.delete(name)),
         } },
         querySelector(selector) {
             return {
                 '.hero-detect-score': score, '.hero': hero,
                 '.hero-word-wrap': word, '.hero-parallax': photo,
-                '.hero-cinematic': cinematic ? scene : null,
+                '.intro': intro ? scene : null,
             }[selector] || null;
         },
         querySelectorAll(selector) { return selector === '[data-count]' ? [stat] : []; },
@@ -96,7 +94,7 @@ function page(readyState = 'complete', cinematic = false) {
         getComputedStyle: () => ({ getPropertyValue: () => '' }),
     });
     return {
-        classes, sceneClasses, preference, score, stat, word, photo, frames, timers, observers, listeners,
+        classes, scene, preference, score, stat, word, photo, frames, timers, observers, listeners,
         dispatch(name) { (listeners[name] || []).slice().forEach(callback => callback()); },
         reduce() { preference.matches = true; this.dispatch('motion:change'); },
     };
@@ -134,20 +132,26 @@ assert.equal(beforeReady.score.textContent, '0.99');
 assert.equal(beforeReady.stat.textContent, '04');
 assert.equal(beforeReady.observers.length, 0);
 
-const intro = page('complete', true);
-assert.equal(intro.sceneClasses.has('is-playing'), true);
-assert.equal(intro.classes.has('cinematic-active'), true);
-assert.ok([...intro.timers.values()].some(timer => timer.delay === 7450));
-intro.reduce();
-assert.equal(intro.sceneClasses.has('is-playing'), false);
-assert.equal(intro.classes.has('cinematic-active'), false);
-assert.equal(intro.frames.size, 0);
-assert.equal(intro.timers.size, 0);
+// The intro holds the hero's counters back, starts even if a picture never
+// loads, and ends with its own animation but not with a beat inside it.
+const played = page('complete', true);
+assert.equal(played.score.textContent, '0.99');
+const [hold] = [...played.timers.values()];
+hold.callback();
+assert.ok(played.classes.has('intro-ready'));
+played.listeners['scene:animationend'].forEach(callback => callback({ target: {} }));
+assert.ok(played.classes.has('intro-playing'));
+played.listeners['scene:animationend'].slice().forEach(callback => callback({ target: played.scene }));
+assert.equal(played.classes.has('intro-playing'), false);
+assert.equal(played.score.textContent, '0.00');
 
-const dismissedIntro = page('complete', true);
-dismissedIntro.dispatch('keydown');
-assert.equal(dismissedIntro.sceneClasses.has('is-playing'), false);
-assert.equal(dismissedIntro.classes.has('cinematic-active'), false);
-assert.equal(dismissedIntro.timers.size, 1); // Detection counter remains active.
+// Any interaction skips it, even before it has started.
+['pointerdown', 'keydown', 'wheel', 'touchmove', 'scroll'].forEach(name => {
+    const skipped = page('complete', true);
+    skipped.dispatch(name);
+    assert.equal(skipped.classes.has('intro-playing'), false);
+    assert.equal(skipped.classes.has('motion-ready'), true);
+    assert.equal(skipped.score.textContent, '0.00');
+});
 
 restoreGlobals();

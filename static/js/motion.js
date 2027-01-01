@@ -69,43 +69,54 @@
         });
     }
 
-    /* A decorative intro; interaction always dismisses it. */
-    function initCinematic() {
-        var scene = document.querySelector('.hero-cinematic');
-        if (!scene || motion.matches || document.hidden) {
+    /* --- Opening sequence: ends by itself or on any interaction ---------- */
+    function afterIntro(done) {
+        var root = document.documentElement;
+        var events = ['pointerdown', 'keydown', 'wheel', 'touchmove', 'scroll'];
+        var scene = document.querySelector('.intro');
+        var timer;
+        var waiting = true;
+        if (!root.classList.contains('intro-playing')) {
+            done();
             return;
         }
-        var fallbackTimer;
-        var duration = 7250;
 
-        function stop() {
-            scene.classList.remove('is-playing');
-            document.documentElement.classList.remove('cinematic-active');
-            window.clearTimeout(fallbackTimer);
-            window.removeEventListener('pointerdown', stop);
-            window.removeEventListener('keydown', stop);
-            window.removeEventListener('scroll', stop);
-            document.removeEventListener('visibilitychange', onVisibilityChange);
-            motion.removeEventListener('change', onMotionChange);
+        function finish() {
+            waiting = false;
+            window.clearTimeout(timer);
+            events.forEach(function (name) { window.removeEventListener(name, finish); });
+            if (scene) { scene.removeEventListener('animationend', onEnd); }
+            root.classList.remove('intro-playing', 'intro-ready');
+            if (active) { done(); }
         }
 
-        function onVisibilityChange() {
-            if (document.hidden) { stop(); }
+        function onEnd(event) {
+            if (event.target === scene) { finish(); }
         }
 
-        function onMotionChange() {
-            if (motion.matches) { stop(); }
+        events.forEach(function (name) { window.addEventListener(name, finish, { passive: true }); });
+        if (scene) { scene.addEventListener('animationend', onEnd); }
+        cleanups.push(finish);
+
+        // The clock starts when the pictures are in, or after a second on a
+        // slow connection: late pictures then simply join in.
+        function start() {
+            if (!waiting) {
+                return;
+            }
+            waiting = false;
+            window.clearTimeout(timer);
+            root.classList.add('intro-ready');
+            // In case the animation never reports its end.
+            timer = window.setTimeout(finish, 5600);
         }
 
-        scene.classList.add('is-playing');
-        document.documentElement.classList.add('cinematic-active');
-        window.addEventListener('pointerdown', stop, { once: true });
-        window.addEventListener('keydown', stop, { once: true });
-        window.addEventListener('scroll', stop, { once: true, passive: true });
-        document.addEventListener('visibilitychange', onVisibilityChange);
-        motion.addEventListener('change', onMotionChange);
-        fallbackTimer = window.setTimeout(stop, duration + 200);
-        cleanups.push(stop);
+        timer = window.setTimeout(start, 1000);
+        if (scene) {
+            Promise.all(Array.from(scene.querySelectorAll('img'), function (image) {
+                return image.decode().catch(function () { /* plays without it */ });
+            })).then(start);
+        }
     }
 
     /* --- Detection label: the confidence counts up as the box lands ------ */
@@ -244,9 +255,10 @@
 
     ready(function () {
         if (!active) { return; }
-        initCinematic();
-        initDetection();
-        initCountUp();
+        afterIntro(function () {
+            initDetection();
+            initCountUp();
+        });
         initReveals();
         initParallax();
     });

@@ -304,9 +304,46 @@
     }
 }
 
+/* Phones: crop the portrait below the chest and lift the buttons above the
+   description, so both are on the first screen. */
 @media (max-width: 560px) {
+    .hero-figure {
+        height: 18rem;
+        aspect-ratio: auto;
+        overflow: hidden;
+    }
+
+    .hero-parallax {
+        height: auto;
+        aspect-ratio: 768 / 1344;
+    }
+
+    .hero-intro {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .hero-description {
+        order: 1;
+    }
+
+    .hero-actions {
+        gap: var(--space-2);
+        margin-top: var(--space-5);
+    }
+
     .hero-actions .btn {
-        flex: 1 1 100%;
+        flex: 1 1 auto;
+        padding-inline: var(--space-3);
+    }
+
+    .hero-stats {
+        gap: var(--space-3);
+    }
+
+    .hero-stat-label {
+        letter-spacing: 0;
+        overflow-wrap: anywhere;
     }
 }
 
@@ -533,7 +570,7 @@
 
 @media (max-width: 560px) {
     .process-steps {
-        grid-template-columns: 1fr;
+        gap: var(--space-6) var(--space-4);
     }
 }
 
@@ -670,6 +707,27 @@
 .skills-empty {
     margin: 0;
     color: var(--color-text-muted);
+}
+
+/* Phones: "3 +" instead of "3 featured projects +", so more chips fit a row.
+   The words stay available to screen readers. */
+@media (max-width: 560px) {
+    .skills-legend {
+        gap: var(--space-2) var(--space-4);
+    }
+
+    .skills-grouped {
+        row-gap: var(--space-6);
+    }
+
+    .skill-project-word {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
 }
 
 /* --- Journey ------------------------------------------------------------------ */
@@ -879,10 +937,29 @@
     .timeline {
         grid-template-columns: minmax(0, 1fr);
         gap: var(--space-5);
+        padding-block: var(--space-5);
+    }
+
+    .journey-board {
+        padding-inline: 0;
     }
 
     .timeline-summary {
-        min-height: 13rem;
+        min-height: 0;
+        padding: var(--space-5);
+    }
+
+    .timeline-content {
+        padding: 0 var(--space-5) var(--space-5);
+    }
+
+    .timeline-index {
+        margin-bottom: var(--space-4);
+        font-size: var(--text-xl);
+    }
+
+    .timeline-title {
+        font-size: var(--text-lg);
     }
 }
 
