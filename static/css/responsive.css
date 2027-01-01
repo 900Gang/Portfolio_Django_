@@ -68,6 +68,39 @@
 }
 
 @media (max-width: 560px) {
+    .section {
+        padding-block: var(--space-8);
+    }
+
+    .section-head {
+        margin-bottom: var(--space-6);
+    }
+
+    .projects-grid {
+        row-gap: var(--space-7);
+    }
+
+    .project-card,
+    .project-card-body {
+        gap: var(--space-4);
+    }
+
+    .project-context-label,
+    .project-arrow {
+        display: none;
+    }
+
+    .project-actions {
+        gap: 0 var(--space-5);
+        margin-top: 0;
+    }
+
+    .project-action-link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+    }
+
     .contact-form-row {
         grid-template-columns: 1fr;
     }

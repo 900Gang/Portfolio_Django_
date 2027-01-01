@@ -19,6 +19,7 @@ from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
+from django.utils.html import strip_tags
 from PIL import Image
 
 from .models import Certification, JourneyEntry, Project, Skill, SkillCategory, SkillStatus
@@ -399,7 +400,7 @@ class SkillsAndJourneyTest(TestCase):
         other.technologies.add(skill)
         html = home_html(self.client)
         section = html[html.index('<section id="skills"'):html.index('</section>', html.index('<section id="skills"'))]
-        self.assertIn("1 featured project", section)
+        self.assertIn("1 featured project", strip_tags(section))
         self.assertIn('aria-label="Featured projects using Python"', section)
         self.assertIn(f'href="{featured.get_absolute_url()}"', section)
         self.assertNotIn(f'href="{other.get_absolute_url()}"', section)
@@ -420,7 +421,7 @@ class SkillsAndJourneyTest(TestCase):
             project.technologies.add(skill)
         html = home_html(self.client)
         section = html[html.index('<section id="skills"'):html.index('</section>', html.index('<section id="skills"'))]
-        self.assertIn("6 featured projects", section)
+        self.assertIn("6 featured projects", strip_tags(section))
         self.assertNotIn("Project 6", section)
 
     def test_journey_entries_sit_on_a_timeline(self):
@@ -632,44 +633,57 @@ class MotionTest(TestCase):
         self.assertIn("window.portfolioMotion", theme)
         self.assertIn("window.portfolioMotion = true", motion)
 
-    def test_cinematic_is_decorative_and_only_shown_while_running(self):
+    def _intro(self):
         html = home_html(self.client)
+        start = html.index('<div class="intro"')
+        return html[start:html.index('<div class="hero-word-wrap"', start)]
+
+    def test_intro_keeps_its_wording(self):
+        intro = self._intro()
+        words = re.findall(r'intro-word">([^<]+)<', intro)
+        self.assertEqual(words, ["FOR", "PASSION", "IS", "MY", "REASON"])
+        self.assertIn("FOR PASSION<br>IS MY REASON", intro)
+
+    def test_intro_is_decorative_and_never_blocks_the_page(self):
+        self.assertIn('class="intro" aria-hidden="true"', self._intro())
         css = self._css()
-        self.assertIn('<div class="hero-cinematic" aria-hidden="true">', html)
-        words = [
-            html.index(f'class="hero-cinematic-beat hero-cinematic-word">{word}</span>')
-            for word in ("FOR", "PASSION", "IS", "MY", "REASON")
-        ]
-        self.assertEqual(words, sorted(words))
-        for index in (1, 3, 4, 5, 6, 7):
-            self.assertIn(f'img/intro-shot-{index}.webp', html)
-        beats = re.findall(r'class="hero-cinematic-beat hero-cinematic-(word|image)"', html)
-        self.assertEqual(beats, ["image", "word"] * 5)
-        self.assertIn("FOR PASSION<br>IS MY REASON", html)
-        self.assertIn('class="hero-cinematic-lines"', html)
-        self.assertRegex(css, r"\.hero-cinematic \{\s*display: none;")
-        self.assertRegex(
-            css, r"\.motion-ready \.hero-cinematic\.is-playing \{[^}]*pointer-events: none;"
-        )
-        self.assertIn(".motion-ready .hero-cinematic.is-playing {\n        display: none;", css)
-        self.assertIn("@keyframes cinematic-beat", css)
-        self.assertIn("@keyframes cinematic-finale", css)
+        rule = css[css.index(".motion-ready.intro-playing .intro {"):]
+        self.assertIn("pointer-events: none", rule[:rule.index("}")])
+        reduced = css[css.index("@media (prefers-reduced-motion: reduce)"):]
+        self.assertIn(".motion-ready.intro-playing .intro {\n        display: none;", reduced)
+
+    def test_intro_pictures_exist_and_have_a_recorded_source(self):
+        names = set(re.findall(r"img/(intro-[a-z]+)", self._intro()))
+        files = {path.stem for path in (BASE_DIR / "static" / "img").glob("intro-*")}
+        readme = (BASE_DIR / "README.md").read_text(encoding="utf-8")
+        self.assertEqual(names, files)
+        for name in names:
+            self.assertRegex(readme, rf"`{name}\.webp` \|[^\n]+https://unsplash\.com/photos/")
+
+    def test_intro_plays_once_per_visit(self):
+        theme = (BASE_DIR / "static" / "js" / "theme.js").read_text(encoding="utf-8")
+        self.assertIn("sessionStorage.getItem(INTRO_KEY)", theme)
+        self.assertIn("sessionStorage.setItem(INTRO_KEY", theme)
+
+    def test_journey_cards_pop_in_when_revealed(self):
+        css = self._css()
         self.assertIn("@keyframes journey-pop", css)
         self.assertIn(".motion-ready .timeline-item.is-revealed", css)
 
-    def test_assistant_waits_for_the_intro_without_a_permanent_hidden_state(self):
-        js = (BASE_DIR / "static" / "js" / "motion.js").read_text()
+    def test_header_contents_fill_the_bar_so_they_centre_in_it(self):
+        css = (BASE_DIR / "static" / "css" / "components.css").read_text()
+        self.assertRegex(css, r"\.site-navigation \{\s*height: 100%;")
+
+    def test_assistant_stays_off_the_hero_text_on_small_screens(self):
+        js = (BASE_DIR / "static" / "js" / "chatbot.js").read_text()
         css = (BASE_DIR / "static" / "css" / "chatbot.css").read_text()
-        self.assertIn("document.documentElement.classList.add('cinematic-active')", js)
-        self.assertIn("document.documentElement.classList.remove('cinematic-active')", js)
-        self.assertIn("window.setTimeout(stop, duration + 200)", js)
-        self.assertRegex(css, r"\.cinematic-active \.chatbot \{[^}]*chatbot-after-intro")
-        self.assertRegex(css, r"@keyframes chatbot-after-intro \{\s*from \{ visibility: hidden; \}\s*to \{ visibility: visible; \}")
+        self.assertIn("root.classList.toggle('is-over-hero'", js)
+        self.assertRegex(css, r"\.chatbot\.is-over-hero:not\(\.is-open\) \{\s*visibility: hidden;")
 
     def test_motion_assets_are_wired_into_every_page(self):
         html = home_html(self.client)
         self.assertIn("css/motion.css", html)
-        self.assertIn('js/motion.js?v=intro-montage" defer', html)
+        self.assertIn('js/motion.js?v=vision-intro" defer', html)
 
 
 class FinalReviewFixesTest(TestCase):

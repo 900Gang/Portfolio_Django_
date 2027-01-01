@@ -81,10 +81,11 @@ original image for closer inspection. Missing images retain the placeholder.
 
 `theme.js` adds `.motion-ready` to `<html>` before first paint unless the
 visitor asked for reduced motion; `motion.css` scopes every hidden state under
-it. A brief decorative sequence alternates words and images, then shows a
-collage and red streaks before revealing the hero without
-blocking interaction; interacting with the page dismisses it. The assistant appears after the intro
-or immediately when motion is reduced. `static/js/motion.js` adds the detection-box counter,
+it. The home page opens with a five-second sequence: black-and-white pictures
+of machine vision cut against "For passion is my reason", one word at a time,
+then the hero. It plays once per visit, any click, key or scroll skips it, and
+it does not play with reduced motion or on a link to a section.
+`static/js/motion.js` adds the detection-box counter,
 scroll reveals, the stats count-up and the hero parallax. If `motion.js` has not run within three
 seconds, `theme.js` withdraws the class, so content can never stay invisible.
 If reduced motion is enabled during a visit, running effects stop, counters
@@ -92,6 +93,20 @@ show their final values, and content stays visible. Motion resumes on the next
 page load if the preference is turned off again (the CSS ticker follows the
 current preference). Keyboard focus also reveals
 content immediately. With JavaScript off, the page is static and complete.
+
+The pictures (`static/img/intro-*.webp`) are crops of photos and renders from
+Unsplash, recoloured to black, white and the site red. The
+[Unsplash License](https://unsplash.com/license) allows this use without
+attribution; the sources are kept here so each one can be checked.
+
+| File | Author | Source |
+| --- | --- | --- |
+| `intro-eye.webp` | Bogdan Yukhymchuk | <https://unsplash.com/photos/b2zSi8aRCjU> |
+| `intro-board.webp` | Albert Stoynov | <https://unsplash.com/photos/pehwqeqQJxU> |
+| `intro-lens.webp` | Marcos Paulo Prado | <https://unsplash.com/photos/QYVCzK-bnYU> |
+| `intro-robot.webp` | Gabriele Malaspina | <https://unsplash.com/photos/CjWsslYVnPI> |
+| `intro-hands.webp` | Igor Omilaev | <https://unsplash.com/photos/gVQLAbGVB6Q> |
+| `intro-net.webp` | Conny Schneider | <https://unsplash.com/photos/xuTJZ7uD7PI> |
 
 ## Local Setup
 

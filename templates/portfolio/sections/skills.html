@@ -30,7 +30,7 @@
                                 <span class="skill-dot is-{{ skill.status }}" aria-hidden="true"></span>
                                 <span class="skill-name">{{ skill.name }}</span>
                                 <span class="visually-hidden">({{ skill.get_status_display }})</span>
-                                <span class="skill-project-count">{{ skill.featured_projects|length }} featured project{{ skill.featured_projects|length|pluralize }}</span>
+                                <span class="skill-project-count">{{ skill.featured_projects|length }} <span class="skill-project-word">featured project{{ skill.featured_projects|length|pluralize }}</span></span>
                             </summary>
                             <ul class="skill-project-list" aria-label="Featured projects using {{ skill.name }}">
                                 {% for project in skill.featured_projects %}

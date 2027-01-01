@@ -15,6 +15,7 @@
 (function () {
     var STORAGE_KEY = 'portfolio-theme';
     var DEFAULT_THEME = 'dark';
+    var INTRO_KEY = 'portfolio-intro-seen';
 
     function stored() {
         try {
@@ -28,6 +29,24 @@
 
     function apply(theme) {
         document.documentElement.setAttribute('data-theme', theme === 'light' ? 'light' : 'dark');
+    }
+
+    // The home page's opening sequence plays once per visit, and never over a
+    // link to a section. Without session storage it does not play at all,
+    // rather than on every load.
+    function shouldPlayIntro() {
+        if (window.location.pathname !== '/' || window.location.hash || document.hidden) {
+            return false;
+        }
+        try {
+            if (window.sessionStorage.getItem(INTRO_KEY)) {
+                return false;
+            }
+            window.sessionStorage.setItem(INTRO_KEY, '1');
+            return true;
+        } catch (error) {
+            return false;
+        }
     }
 
     apply(stored() || DEFAULT_THEME);
@@ -44,9 +63,12 @@
     var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!reduceMotion) {
         document.documentElement.classList.add('motion-ready');
+        if (shouldPlayIntro()) {
+            document.documentElement.classList.add('intro-playing');
+        }
         window.setTimeout(function () {
             if (!window.portfolioMotion) {
-                document.documentElement.classList.remove('motion-ready');
+                document.documentElement.classList.remove('motion-ready', 'intro-playing');
             }
         }, 3000);
     }
