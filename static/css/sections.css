@@ -937,14 +937,11 @@
     .timeline {
         grid-template-columns: minmax(0, 1fr);
         gap: var(--space-5);
+        padding-block: var(--space-5);
     }
 
     .journey-board {
         padding-inline: 0;
-    }
-
-    .timeline {
-        padding-block: var(--space-5);
     }
 
     .timeline-summary {
