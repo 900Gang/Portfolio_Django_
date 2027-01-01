@@ -50,10 +50,11 @@
     height: 100%;
 }
 
+/* Links start on the page's left edge, in line with the hero text; the
+   availability note and the buttons sit together on the right. */
 .nav-container {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: var(--space-5);
     height: 100%;
     max-width: var(--shell-max);
@@ -61,33 +62,10 @@
     padding-inline: var(--shell-pad);
 }
 
-.nav-logo {
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    font-weight: var(--weight-medium);
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
-    white-space: nowrap;
-    text-decoration: none;
-    color: var(--color-on-stage);
-}
-
-.nav-logo:hover {
-    color: var(--color-on-stage);
-}
-
-.nav-logo-role {
-    color: var(--color-on-stage-muted);
-}
-
-.nav-logo-role::before {
-    content: " / ";
-}
-
 .nav-menu {
     display: flex;
     align-items: center;
-    gap: clamp(0.65rem, 1.25vw, 1.5rem);
+    gap: clamp(0.9rem, 1.7vw, 1.75rem);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -129,6 +107,7 @@
 }
 
 .nav-actions {
+    margin-left: auto;
     display: flex;
     align-items: center;
     gap: var(--space-4);
@@ -137,13 +116,26 @@
 .nav-status {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-2);
+    gap: var(--space-3);
+    min-height: 44px;
+    margin-left: auto;
     font-family: var(--font-mono);
     font-size: var(--text-2xs);
     letter-spacing: var(--tracking-label);
     text-transform: uppercase;
+    text-decoration: none;
     white-space: nowrap;
-    color: var(--color-stage-accent);
+    color: var(--color-on-stage-secondary);
+    transition: color var(--dur-fast) ease;
+}
+
+.nav-status:hover {
+    color: var(--color-on-stage);
+}
+
+/* The auto margin on the note already pushes the buttons to the right. */
+.nav-status + .nav-actions {
+    margin-left: 0;
 }
 
 .nav-status-dot {
@@ -151,7 +143,7 @@
     height: 6px;
     flex: none;
     border-radius: 50%;
-    background: currentColor;
+    background: var(--color-stage-accent);
     box-shadow: 0 0 0 4px var(--color-accent-glow);
 }
 

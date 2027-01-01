@@ -314,6 +314,10 @@ Further hardening:
 `SITE_FOCUS`, `SITE_AVAILABILITY`, `RESUME_STATIC_PATH`,
 `RESUME_DOWNLOAD_NAME`, `OG_IMAGE_STATIC_PATH`. See `.env.example`.
 
+`SITE_TAGLINE` and `SITE_CURRENT` are not shown on the page; the assistant uses
+them to answer questions. `SITE_DESCRIPTION` is used by the assistant, search
+engines and link previews only.
+
 `SITE_LOCATION` defaults to `Bengaluru, Karnataka, India`. An existing
 deployment environment override takes precedence; update or remove it and
 redeploy to use the new location.

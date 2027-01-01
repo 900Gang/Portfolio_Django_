@@ -109,17 +109,28 @@ class ChromeTest(TestCase):
             html,
         )
 
-    def test_availability_text_gives_way_before_the_nav_runs_out_of_room(self):
-        """At laptop widths the eight links plus the availability text overflow
-        the bar; the text collapses to its dot first."""
-        css = (BASE_DIR / "static" / "css" / "responsive.css").read_text()
-        widths = [
-            int(width)
-            for width, body in re.findall(r"@media \(max-width: (\d+)px\) \{(.*?)\n\}", css, re.S)
-            if ".nav-status-text" in body
-        ]
-        self.assertTrue(widths, "nav-status-text is never hidden")
-        self.assertGreaterEqual(max(widths), 1200)
+    def test_nav_starts_with_the_links_and_carries_no_name_or_role(self):
+        html = home_html(self.client)
+        nav = html[html.index('<nav class="site-navigation"'):html.index("</nav>")]
+        self.assertNotIn("nav-logo", nav)
+        self.assertNotIn(settings.SITE_ROLE, strip_tags(nav))
+        self.assertLess(nav.index("nav-menu"), nav.index("nav-status"))
+
+    def test_hero_goes_from_the_name_straight_to_the_buttons(self):
+        html = home_html(self.client)
+        intro = html[html.index('<div class="hero-intro"'):html.index('<aside class="hero-aside"')]
+        self.assertRegex(intro, r'</h1>\s*<div class="hero-actions">')
+        # The big word is then the only mention of the role in the hero, so
+        # assistive technology has to be able to read it.
+        self.assertRegex(html, rf'<div class="hero-word-wrap">\s*<p class="hero-word">{settings.SITE_ROLE}</p>')
+
+    def test_description_still_reaches_search_engines(self):
+        self.assertIn(f'<meta name="description" content="{settings.SITE_DESCRIPTION}">', home_html(self.client))
+
+    def test_availability_links_to_the_contact_section(self):
+        self.assertIn('<a href="#contact" class="nav-status">', home_html(self.client))
+        missing = self.client.get("/projects/no-such-project/").content.decode()
+        self.assertIn('<a href="/#contact" class="nav-status">', missing)
 
     def test_availability_shows_in_the_nav_only_when_set(self):
         self.assertIn('class="nav-status"', home_html(self.client))
@@ -253,7 +264,6 @@ class HeroTest(TestCase):
 
     def test_decorative_layers_are_hidden_from_assistive_tech(self):
         hero = self._hero()
-        self.assertIn('class="hero-word-wrap" aria-hidden="true"', hero)
         self.assertIn('class="hero-detect" aria-hidden="true"', hero)
 
     def test_detection_label_uses_the_owner_handle(self):

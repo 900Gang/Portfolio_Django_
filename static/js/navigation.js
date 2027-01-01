@@ -44,6 +44,13 @@
             setOpen(toggle.getAttribute('aria-expanded') !== 'true');
         });
 
+        // The availability note stays visible over the open panel and links
+        // to the contact section, so it has to close the panel too.
+        var status = document.querySelector('.nav-status');
+        if (status) {
+            status.addEventListener('click', function () { setOpen(false); });
+        }
+
         // Choosing a destination should dismiss the panel covering it.
         menu.addEventListener('click', function (event) {
             if (event.target.closest('.nav-link')) {

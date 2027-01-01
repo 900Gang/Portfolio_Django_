@@ -26,7 +26,8 @@
         <div class="intro-lines"><i></i><i></i><i></i><i></i><i></i></div>
         <p class="intro-skip">Tap or scroll to skip</p>
     </div>
-    <div class="hero-word-wrap" aria-hidden="true">
+    {# The only place the hero states the role, so it is readable by everyone. #}
+    <div class="hero-word-wrap">
         <p class="hero-word">{{ site_role }}</p>
     </div>
 
@@ -50,11 +51,6 @@
         <div class="hero-intro">
             <p class="hero-hello">Hello, I'm</p>
             <h1 class="hero-title">{{ site_owner }}</h1>
-            <p class="hero-role">{{ site_role }}{% if site_tagline %}<span aria-hidden="true"> · </span>{{ site_tagline }}{% endif %}</p>
-            {% if site_current %}
-            <p class="hero-current"><span class="hero-current-label">Currently</span>{{ site_current }}</p>
-            {% endif %}
-            <p class="hero-description">{{ site_description }}</p>
             <div class="hero-actions">
                 <a href="#projects" class="btn btn-primary">View projects</a>
                 {% if resume_url %}
