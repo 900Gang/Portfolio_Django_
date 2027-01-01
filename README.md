@@ -94,7 +94,11 @@ page load if the preference is turned off again (the CSS ticker follows the
 current preference). Keyboard focus also reveals
 content immediately. With JavaScript off, the page is static and complete.
 
-The pictures (`static/img/intro-*.webp`) are crops of photos and renders from
+`static/js/about.js` sharpens the three About pictures from large pixels, one
+after another, as they come into view. Without it they are simply there.
+
+The pictures (`static/img/intro-*.webp`, and `about-*.webp` in the About
+section) are crops of photos and renders from
 Unsplash, recoloured to black, white and the site red. The
 [Unsplash License](https://unsplash.com/license) allows this use without
 attribution; the sources are kept here so each one can be checked.
@@ -107,6 +111,9 @@ attribution; the sources are kept here so each one can be checked.
 | `intro-robot.webp` | Gabriele Malaspina | <https://unsplash.com/photos/CjWsslYVnPI> |
 | `intro-hands.webp` | Igor Omilaev | <https://unsplash.com/photos/gVQLAbGVB6Q> |
 | `intro-net.webp` | Conny Schneider | <https://unsplash.com/photos/xuTJZ7uD7PI> |
+| `about-now.webp` | Pradeep Gopal | <https://unsplash.com/photos/4J3CHmrFiIg> |
+| `about-built.webp` | National Institute of Allergy and Infectious Diseases | <https://unsplash.com/photos/IQVsSGGWOKg> |
+| `about-next.webp` | Clem Onojeghuo | <https://unsplash.com/photos/VIrwcwdr2Bc> |
 
 ## Local Setup
 
@@ -355,7 +362,7 @@ the one named by `RESUME_STATIC_PATH` is linked, but **every file under
 > **Known divergences** between the served PDF and this site, all in the PDF's
 > favour to fix:
 >
-> - The PDF has no Experience section, so the Yangtso Four Labs AI internship
+> - The PDF has no Experience section, so the Reward360 internship
 >   is missing from it entirely.
 > - B.Tech CGPA reads 6.84; LinkedIn and this site say 6.82.
 > - Class XII reads "Sree Narayana Guru Higher Secondary School — CGPA: 8.8";

@@ -1,3 +1,4 @@
+{% load static %}
 <section id="about" class="about section">
     <div class="shell">
         <div class="section-head" data-reveal>
@@ -8,33 +9,14 @@
             <span class="section-rule" aria-hidden="true"></span>
         </div>
 
-        <div class="about-layout">
-            <div class="about-content" data-reveal>
-                <p class="about-statement">{{ about_paragraphs.0 }}</p>
-                <div class="about-body">
-                    {% for paragraph in about_paragraphs|slice:"1:" %}
-                    <p>{{ paragraph }}</p>
-                    {% endfor %}
-                </div>
-            </div>
-
-            <ol class="about-highlights" data-reveal>
-                <li class="highlight-item">
-                    <span class="highlight-index" aria-hidden="true">01</span>
-                    <h3 class="highlight-title">AI &amp; Machine Learning</h3>
-                    <p class="highlight-description">Image classification built end to end with TensorFlow, Keras and OpenCV — from dataset preparation to an automated prediction pipeline.</p>
-                </li>
-                <li class="highlight-item">
-                    <span class="highlight-index" aria-hidden="true">02</span>
-                    <h3 class="highlight-title">Python Development</h3>
-                    <p class="highlight-description">Python backends, data pipelines and prediction workflows, backed by SQL, REST APIs and Django.</p>
-                </li>
-                <li class="highlight-item">
-                    <span class="highlight-index" aria-hidden="true">03</span>
-                    <h3 class="highlight-title">Real-Time &amp; IoT Data</h3>
-                    <p class="highlight-description">Streaming live ESP32 sensor data through Firebase into an AI detection pipeline, over I2C and a real-time backend.</p>
-                </li>
-            </ol>
+        <div class="about-frames">
+            {% for frame in about_frames %}
+            <article class="about-frame" data-about-frame>
+                <h3 class="about-word">{{ frame.title }}</h3>
+                <div class="about-picture"><img src="{% static frame.image %}" alt="" width="640" height="427" loading="lazy" decoding="async"></div>
+                <p class="about-text">{{ frame.text }}</p>
+            </article>
+            {% endfor %}
         </div>
     </div>
 </section>
