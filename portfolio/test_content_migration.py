@@ -8,6 +8,19 @@ from .models import Certification, Education, JourneyEntry
 
 
 class ContentMigrationTest(TestCase):
+    def test_replaces_the_internship_and_leaves_other_entries_alone(self):
+        internship = JourneyEntry.objects.create(
+            date="2026-09-01", title="Artificial Intelligence Intern at Yangtso Four Labs", description="Joined.",
+        )
+        other = JourneyEntry.objects.create(date="2026-05-31", title="Graduated", description="Done.")
+        migration = importlib.import_module("portfolio.migrations.0008_internship_reward360")
+        migration.rename_internship(apps, SimpleNamespace(connection=SimpleNamespace(alias="default")))
+        internship.refresh_from_db()
+        other.refresh_from_db()
+        self.assertEqual(internship.title, "Intern at Reward360")
+        self.assertIn("Reward360 in Bengaluru", internship.description)
+        self.assertEqual((other.title, other.description), ("Graduated", "Done."))
+
     def test_simplifies_cgpa_without_losing_coursework(self):
         education = Education.objects.create(
             institution="College of Engineering, Muttathara",
