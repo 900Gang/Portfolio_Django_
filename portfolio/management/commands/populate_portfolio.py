@@ -337,9 +337,9 @@ The live app runs on Render's free tier and may take around 30 seconds to wake a
         journey_data = [
             {
                 'date': '2026-09-01',
-                'title': 'Intern at Reward360',
+                'title': 'AI Engineer Intern at Reward360',
                 'description': (
-                    'Joined Reward360 in Bengaluru as an intern, moving from academic AI work '
+                    'Joined Reward360 in Bengaluru as an AI Engineer Intern, moving from academic AI work '
                     'into production workflows.'
                 ),
                 'entry_type': JourneyEntryType.EXPERIENCE,

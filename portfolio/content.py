@@ -12,7 +12,7 @@ ABOUT_FRAMES = (
         "title": "Now",
         "image": "img/about-now.webp",
         "text": (
-            "I’m an intern at Reward360 in Bengaluru, and a B.Tech Computer "
+            "I’m an AI Engineer Intern at Reward360 in Bengaluru, and a B.Tech Computer "
             "Science graduate from the College of Engineering Muttathara, "
             "class of 2026. I work mainly in Python: preparing data, training "
             "models and writing the backends around them. I like taking a "

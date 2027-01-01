@@ -17,7 +17,7 @@ class ContentMigrationTest(TestCase):
         migration.rename_internship(apps, SimpleNamespace(connection=SimpleNamespace(alias="default")))
         internship.refresh_from_db()
         other.refresh_from_db()
-        self.assertEqual(internship.title, "Intern at Reward360")
+        self.assertEqual(internship.title, "AI Engineer Intern at Reward360")
         self.assertIn("Reward360 in Bengaluru", internship.description)
         self.assertEqual((other.title, other.description), ("Graduated", "Done."))
 

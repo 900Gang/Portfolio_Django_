@@ -2,9 +2,9 @@ from django.db import migrations
 
 
 OLD = "Yangtso Four Labs"
-NEW_TITLE = "Intern at Reward360"
+NEW_TITLE = "AI Engineer Intern at Reward360"
 NEW_DESCRIPTION = (
-    "Joined Reward360 in Bengaluru as an intern, moving from academic AI work "
+    "Joined Reward360 in Bengaluru as an AI Engineer Intern, moving from academic AI work "
     "into production workflows."
 )
 

@@ -299,7 +299,7 @@ class HomePageViewTest(TestCase):
         self.assertContains(response, "Computer Science Engineering graduate")
         for word in ("Now", "Built", "Next"):
             self.assertContains(response, f'<h3 class="about-word">{word}</h3>')
-        self.assertContains(response, "intern at Reward360")
+        self.assertContains(response, "AI Engineer Intern at Reward360")
 
     def test_homepage_skills_section_present(self):
         response = self.client.get(reverse("portfolio:home"))
