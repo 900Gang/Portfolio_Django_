@@ -22,6 +22,7 @@ from django.urls import reverse
 from django.utils.html import strip_tags
 from PIL import Image
 
+from .content import ABOUT_PARAGRAPHS
 from .models import Certification, JourneyEntry, Project, Skill, SkillCategory, SkillStatus
 
 BASE_DIR = Path(settings.BASE_DIR)
@@ -339,14 +340,16 @@ class TickerTest(TestCase):
 
 
 class AboutAndProjectsTest(TestCase):
-    def test_about_leads_with_a_statement_and_keeps_the_highlights(self):
+    def test_about_shows_every_frame_without_tabs_or_hidden_parts(self):
         html = home_html(self.client)
-        self.assertIn('class="about-statement"', html)
-        titles = re.findall(r'class="highlight-title">(.*?)</h3>', html)
-        self.assertEqual(
-            titles,
-            ["AI &amp; Machine Learning", "Python Development", "Real-Time &amp; IoT Data"],
-        )
+        about = html[html.index('id="about"'):html.index('id="projects"')]
+        self.assertEqual(re.findall(r'class="about-word">(.*?)</h3>', about), ["Now", "Built", "Next"])
+        self.assertNotIn(" hidden", about)
+        self.assertNotIn('role="tab"', about)
+        self.assertNotIn("img/intro-", about)
+
+    def test_about_copy_stays_within_200_words(self):
+        self.assertLessEqual(sum(len(p.split()) for p in ABOUT_PARAGRAPHS), 200)
 
     def test_project_cards_are_numbered_in_order(self):
         for i in range(2):

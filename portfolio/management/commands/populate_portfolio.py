@@ -337,10 +337,10 @@ The live app runs on Render's free tier and may take around 30 seconds to wake a
         journey_data = [
             {
                 'date': '2026-09-01',
-                'title': 'Artificial Intelligence Intern at Yangtso Four Labs',
+                'title': 'AI Engineer Intern at Reward360',
                 'description': (
-                    'Joined Yangtso Four Labs in Bengaluru as an Artificial Intelligence '
-                    'Intern, moving from academic AI work into production workflows.'
+                    'Joined Reward360 in Bengaluru as an AI Engineer Intern, moving from academic AI work '
+                    'into production workflows.'
                 ),
                 'entry_type': JourneyEntryType.EXPERIENCE,
                 'order': 1,

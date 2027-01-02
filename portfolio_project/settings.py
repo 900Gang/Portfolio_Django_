@@ -242,8 +242,8 @@ SITE_ROLE = get_str('SITE_ROLE', 'AI Developer')
 SITE_TAGLINE = get_str('SITE_TAGLINE', 'Python · Machine Learning · Computer Vision')
 SITE_DESCRIPTION = get_str(
     'SITE_DESCRIPTION',
-    'Computer Science Engineering graduate and Artificial Intelligence Intern '
-    'at Yangtso Four Labs, building AI and machine learning systems in Python '
+    'Computer Science Engineering graduate and AI Engineer Intern at '
+    'Reward360 in Bengaluru, building AI and machine learning systems in Python '
     '— image classification with TensorFlow, Keras and OpenCV, and real-time '
     'AI over live sensor data.',
 )
@@ -264,7 +264,7 @@ SITE_LOCATION = get_str('SITE_LOCATION', 'Bengaluru, Karnataka, India')
 # the page. Set to an empty value when between roles.
 SITE_CURRENT = get_str(
     'SITE_CURRENT',
-    'Artificial Intelligence Intern, Yangtso Four Labs',
+    'AI Engineer Intern, Reward360, Bengaluru',
 )
 SITE_FOCUS = get_str('SITE_FOCUS', 'AI, machine learning and Python development')
 

@@ -137,7 +137,7 @@ class ProfileTest(TestCase):
             institution="College of Engineering", degree="B.Tech",
             field_of_study="Computer Science", start_date="2022-08-01", end_date="2026-05-31",
         )
-        JourneyEntry.objects.create(date="2026-09-01", title="Joined Yangtso Four Labs", description="AI intern.")
+        JourneyEntry.objects.create(date="2026-09-01", title="Joined Reward360", description="AI intern.")
         Certification.objects.create(name="TensorFlow Developer", issuer="Google", issue_year=2025)
         Certification.objects.create(name="Hidden Cert", issuer="Nobody", is_visible=False)
         ProfessionalSkill.objects.create(name="Teamwork")
@@ -162,7 +162,7 @@ class ProfileTest(TestCase):
             "### Side Project",
             "B.Tech in Computer Science, College of Engineering (2022–2026)",
             "September 2026",
-            "Joined Yangtso Four Labs",
+            "Joined Reward360",
             "TensorFlow Developer — Google (2025)",
             "- Teamwork",
             ABOUT_PARAGRAPHS[0],

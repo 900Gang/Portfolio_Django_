@@ -297,11 +297,9 @@ class HomePageViewTest(TestCase):
         response = self.client.get(reverse("portfolio:home"))
         self.assertContains(response, "About Me")
         self.assertContains(response, "Computer Science Engineering graduate")
-        # The three pillars, which track the résumé's professional summary.
-        # Ampersands are escaped in the markup, as they should be.
-        self.assertContains(response, "AI &amp; Machine Learning")
-        self.assertContains(response, "Python Development")
-        self.assertContains(response, "Real-Time &amp; IoT Data")
+        for word in ("Now", "Built", "Next"):
+            self.assertContains(response, f'<h3 class="about-word">{word}</h3>')
+        self.assertContains(response, "AI Engineer Intern at Reward360")
 
     def test_homepage_skills_section_present(self):
         response = self.client.get(reverse("portfolio:home"))

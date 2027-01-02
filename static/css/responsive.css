@@ -152,6 +152,10 @@
         transform: none !important;
     }
 
+    .motion-ready .about-frame.is-waiting img {
+        visibility: visible;
+    }
+
     a {
         color: inherit;
         text-decoration: underline;
