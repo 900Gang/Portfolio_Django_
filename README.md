@@ -359,16 +359,10 @@ Enthusiast", matching how the site positions itself) and
 the one named by `RESUME_STATIC_PATH` is linked, but **every file under
 `static/` is collected and publicly reachable by URL**, linked or not.
 
-> **Known divergences** between the served PDF and this site, all in the PDF's
-> favour to fix:
+> **Known divergences** between the served PDF and this site:
 >
-> - The PDF has no Experience section, so the Reward360 internship
->   is missing from it entirely.
-> - B.Tech CGPA reads 6.84; LinkedIn and this site say 6.82.
-> - Class XII reads "Sree Narayana Guru Higher Secondary School — CGPA: 8.8";
->   LinkedIn gives "SNGHSS Chempazhanthy — 88%" (a percentage, not a CGPA).
-> - The PDF lists 3 certifications; LinkedIn and this site carry 8, and the SQL
->   course's issuer differs (Skill Nation vs LinkedIn).
+> - The PDF lists 3 certifications and 2 projects; this site carries 8 and 4.
+> - `Anand_SE_FSD_Dev_Final.pdf` (not linked) still has no Experience section.
 
 `RESUME_STATIC_PATH` is asserted by the test suite to point at a file that
 really exists, so swapping the PDF for one with a different filename fails the
