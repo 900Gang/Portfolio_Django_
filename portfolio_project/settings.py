@@ -260,9 +260,8 @@ SITE_PHONE = get_str('SITE_PHONE', '')
 SITE_GITHUB_URL = get_str('SITE_GITHUB_URL', 'https://github.com/900Gang')
 SITE_LINKEDIN_URL = get_str('SITE_LINKEDIN_URL', 'https://linkedin.com/in/anand-n-anand-n')
 SITE_LOCATION = get_str('SITE_LOCATION', 'Bengaluru, Karnataka, India')
-# Current position. The strongest single credential on the page, so it sits in
-# the hero rather than only in the Journey timeline further down. Set to an
-# empty value when between roles — a stale "currently" line is worse than none.
+# Current position, used by the site assistant. Not shown on
+# the page. Set to an empty value when between roles.
 SITE_CURRENT = get_str(
     'SITE_CURRENT',
     'Artificial Intelligence Intern, Yangtso Four Labs',

@@ -3,8 +3,6 @@
 {% if request.path == home_url %}{% firstof "" as nav_base %}{% else %}{% firstof home_url as nav_base %}{% endif %}
 <nav class="site-navigation" aria-label="Primary">
     <div class="nav-container">
-        <a href="{{ home_url }}" class="nav-logo">{{ site_owner }}<span class="nav-logo-role">{{ site_role }}</span></a>
-
         <ul class="nav-menu" id="primary-menu">
             <li class="nav-item"><a href="{{ nav_base }}#home" class="nav-link">Home</a></li>
             <li class="nav-item"><a href="{{ nav_base }}#about" class="nav-link">About</a></li>
@@ -18,11 +16,11 @@
             <li class="nav-item"><a href="{{ nav_base }}#contact" class="nav-link">Contact</a></li>
         </ul>
 
-        <div class="nav-actions">
-            {% if site_availability %}
-            <span class="nav-status"><span class="nav-status-dot" aria-hidden="true"></span><span class="nav-status-text">{{ site_availability }}</span></span>
-            {% endif %}
+        {% if site_availability %}
+        <a href="{{ nav_base }}#contact" class="nav-status"><span class="nav-status-dot" aria-hidden="true"></span><span class="nav-status-text">{{ site_availability }}</span></a>
+        {% endif %}
 
+        <div class="nav-actions">
             {# Labelled from JavaScript, which knows the resolved theme. #}
             <button type="button" class="theme-toggle" aria-label="Switch colour theme">
                 <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
