@@ -10,8 +10,8 @@ NEW_DESCRIPTION = (
 
 
 def rename_internship(apps, schema_editor):
-    JourneyEntry = apps.get_model("portfolio", "JourneyEntry")
-    JourneyEntry.objects.using(schema_editor.connection.alias).filter(
+    entries = apps.get_model("portfolio", "JourneyEntry").objects
+    entries.using(schema_editor.connection.alias).filter(
         title__contains=OLD
     ).update(title=NEW_TITLE, description=NEW_DESCRIPTION)
 

@@ -79,12 +79,14 @@
                 return entry.isIntersecting;
             }).forEach(function (entry, index) {
                 observer.unobserve(entry.target);
-                sharpen(entry.target, index * GAP_MS);
+                sharpen(entry.target.closest('[data-about-frame]'), index * GAP_MS);
             });
         }, { threshold: 0.3 });
         frames.forEach(function (frame) {
             frame.classList.add('is-waiting');
-            observer.observe(frame);
+            // The picture, not the frame: at high zoom a frame can be too
+            // tall for 30% of it ever to be on screen.
+            observer.observe(frame.querySelector('.about-picture'));
         });
     }
 

@@ -403,6 +403,11 @@
     color: var(--color-text-muted);
 }
 
+/* Otherwise the finished picture scrolls in first and then jumps to pixels. */
+.motion-ready .about-frame.is-waiting img {
+    visibility: hidden;
+}
+
 @media (max-width: 900px) {
     .about-frames {
         grid-template-columns: minmax(0, 1fr);
